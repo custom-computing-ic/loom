@@ -8,7 +8,7 @@ from typing import Any
 
 @dataclass(frozen=True)
 class Result:
-    """Domain-neutral result produced by a Task or Pipeline."""
+    """Domain-neutral result produced by a Task or Flow."""
 
     output: Any = None
     modified: bool = False
@@ -28,8 +28,8 @@ class TaskResult(Result):
 
 
 @dataclass(frozen=True)
-class PipelineResult(Result):
-    """Result produced by one Pipeline execution."""
+class FlowResult(Result):
+    """Result produced by one Flow execution."""
 
     task_results: dict[str, TaskResult] = field(default_factory=dict)
 
@@ -37,4 +37,4 @@ class PipelineResult(Result):
         super().__post_init__()
         if not all(isinstance(result, TaskResult)
                    for result in self.task_results.values()):
-            raise TypeError("PipelineResult.task_results must contain TaskResult values.")
+            raise TypeError("FlowResult.task_results must contain TaskResult values.")

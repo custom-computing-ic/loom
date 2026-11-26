@@ -1,0 +1,13 @@
+name: loom
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.12
+  - pip
+  - pytest
+  - pip:
+      - "anyio>=4.16.0"
+      - -e .

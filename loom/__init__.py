@@ -1,8 +1,11 @@
 """Loom: domain-neutral task orchestration."""
 
 from .core import (
-    Pipeline,
-    PipelineResult,
+    Workbench,
+    FlowVariant,
+    Evaluation,
+    Flow,
+    FlowResult,
     Result,
     Task,
     TaskResult,
@@ -12,6 +15,9 @@ __all__ = [
     "Result",
     "Task",
     "TaskResult",
-    "Pipeline",
-    "PipelineResult",
+    "Workbench",
+    "FlowVariant",
+    "Evaluation",
+    "Flow",
+    "FlowResult",
 ]

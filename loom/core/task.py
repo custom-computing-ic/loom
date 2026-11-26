@@ -6,7 +6,7 @@ from typing import Any, Optional, TYPE_CHECKING
 from .result import TaskResult
 
 if TYPE_CHECKING:
-    from .pipeline import Pipeline
+    from .flow import Flow
 
 
 class Task(ABC):
@@ -15,15 +15,15 @@ class Task(ABC):
     name: str
     description: Optional[str] = None
 
-    def __init__(self, pipeline: "Pipeline", *, name: str | None = None,
+    def __init__(self, flow: "Flow", *, name: str | None = None,
                  description: str | None = None):
         resolved_name = name or self.__class__.__name__
         if not isinstance(resolved_name, str) or not resolved_name.strip():
             raise ValueError("Task name must be a non-empty string.")
         self.name = resolved_name.strip().lower()
         self.description = description
-        self.pipeline = pipeline
-        pipeline._register_task(self)
+        self.flow = flow
+        flow._register_task(self)
 
     @abstractmethod
     def execute(self, input: Any) -> TaskResult:

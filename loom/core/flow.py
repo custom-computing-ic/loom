@@ -1,70 +1,46 @@
-"""Pipeline abstractions for composing Tasks with custom Python logic."""
+"""Flow abstractions for composing Tasks with custom Python logic."""
 
 from abc import ABC, abstractmethod
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
-from .result import PipelineResult, TaskResult
+from .result import FlowResult, TaskResult
 from .task import Task
 
 
-class Pipeline(ABC):
+class Flow(ABC):
     """Abstract, stateless orchestration of Tasks."""
 
     name: str
     description: Optional[str] = None
 
     def __init__(self, *, name: str, description: str | None = None,
-                 max_iterations: int = 1000,
-                 task_factories: dict[str, Callable[["Pipeline"], Task]] | None = None):
+                 max_iterations: int = 1000):
         if not name:
-            raise ValueError("Pipeline must have a name.")
+            raise ValueError("Flow must have a name.")
         self.name = name
         self.description = description
         self._tasks: dict[str, Task] = {}
-        self.task_factories = dict(self.builtin_task_factories())
-        if task_factories:
-            self.task_factories.update(task_factories)
         if not isinstance(max_iterations, int) or isinstance(max_iterations, bool) \
                 or max_iterations <= 0:
             raise ValueError("max_iterations must be a positive integer.")
         self.max_iterations = max_iterations
 
-    def builtin_task_factories(self) -> dict[str, Callable[["Pipeline"], Task]]:
-        """Return the pipeline's default task factories."""
-        return {}
-
-    def register(self, name: str) -> Task:
-        """Construct and register the task selected by ``name``."""
-        if name not in self.task_factories:
-            raise KeyError(f"No task factory registered for {name!r}.")
-        task = self.task_factories[name](self)
-        if not isinstance(task, Task):
-            raise TypeError(
-                f"Task factory {name!r} returned {type(task).__name__}; "
-                "task factories must return Task instances."
-            )
-        if task.name != name.strip().lower():
-            raise ValueError(
-                f"Task factory {name!r} created task named {task.name!r}."
-            )
-        return task
-
     def _register_task(self, task: Task) -> None:
         """Register one task instance, rejecting duplicate task names."""
         if not isinstance(task, Task):
-            raise TypeError("pipeline tasks must be Task instances.")
+            raise TypeError("flow tasks must be Task instances.")
         if task.name in self._tasks:
             raise ValueError(
-                f"Pipeline {self.name!r} already has a task named {task.name!r}."
+                f"Flow {self.name!r} already has a task named {task.name!r}."
             )
         self._tasks[task.name] = task
 
     @abstractmethod
-    def execute(self, input: Any) -> PipelineResult:
-        """Run the pipeline's custom orchestration."""
+    def execute(self, input: Any) -> FlowResult:
+        """Run the flow's custom orchestration."""
         pass
 
-    def __call__(self, input: Any) -> PipelineResult:
+    def __call__(self, input: Any) -> FlowResult:
         return self.execute(input)
 
     def repeat(self, task: Task, value: Any, *,
