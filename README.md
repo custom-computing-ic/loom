@@ -4,6 +4,26 @@ Loom provides domain-neutral building blocks for executing tasks in flows and
 exploring alternative flow implementations or configurations with a Workbench.
 Contracts evaluate results independently of any particular domain or agent.
 
+## Installation
+
+### Conda (development)
+
+From the repository root, create and activate the Conda environment. It installs
+Loom in editable mode, so source changes take effect without reinstalling:
+
+```bash
+conda env create -f environment.yml
+conda activate loom
+```
+
+### Tests
+
+With the environment activated, run the test suite from the repository root:
+
+```bash
+python -m pytest tests
+```
+
 ## Flow
 
 A `Flow` controls task sequencing, branching and repetition. Its `execute()`
@@ -12,9 +32,9 @@ until it reports no modification or reaches its iteration limit.
 
 ## Workbench
 
-A `Workbench` constructs flows and runs a `FlowVariant`, which specifies task
-flow constructor configuration. Each Flow owns the selection and execution
-of its tasks.
+A `Workbench` constructs flows and runs a `FlowVariant`, which specifies flow
+constructor configuration. Each Flow owns the selection and execution of its
+tasks.
 
 ```python
 from loom.core import Evaluation, FlowVariant, Workbench
