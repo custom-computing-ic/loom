@@ -87,7 +87,30 @@ fi
 python -m pip install --upgrade build twine
 rm -rf dist build ./*.egg-info
 
-python -m build
+# Build locally to avoid macOS AppleDouble metadata files on network shares.
+STAGING_DIR=$(mktemp -d "${TMPDIR:-/tmp}/loom-release.XXXXXXXX")
+trap 'rm -rf "$STAGING_DIR"' EXIT
+python - "$ROOT_DIR" "$STAGING_DIR/source" <<'PY'
+import os
+import shutil
+import sys
+
+root, destination = sys.argv[1:]
+
+def ignore(directory, names):
+    ignored = {name for name in names if name.startswith("._") or
+               name in {"__pycache__", ".pytest_cache"} or
+               name.endswith(".egg-info")}
+    if os.path.abspath(directory) == os.path.abspath(root):
+        ignored.update({".git", ".env", "dist", "build"})
+    return ignored
+
+shutil.copytree(root, destination, ignore=ignore, symlinks=True)
+PY
+
+python -m build --outdir "$STAGING_DIR/dist" "$STAGING_DIR/source"
+mkdir -p "$ROOT_DIR/dist"
+cp "$STAGING_DIR"/dist/* "$ROOT_DIR/dist/"
 python -m twine check dist/*
 
 python - "${PROJECT_NAME}" "${VERSION}" <<'PY'
